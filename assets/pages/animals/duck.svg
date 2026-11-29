@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<rect x="-20" y="-20" width="1040" height="1040" fill="#fff"/>
+<g fill="#fff" stroke="#000" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+<path d="M234 140 L262 140" fill="none"/>
+<path d="M222.7 182 L247 196" fill="none"/>
+<path d="M192 212.7 L206 237" fill="none"/>
+<path d="M150 224 L150 252" fill="none"/>
+<path d="M108 212.7 L94 237" fill="none"/>
+<path d="M77.3 182 L53 196" fill="none"/>
+<path d="M66 140 L38 140" fill="none"/>
+<path d="M77.3 98 L53 84" fill="none"/>
+<path d="M108 67.3 L94 43" fill="none"/>
+<path d="M150 56 L150 28" fill="none"/>
+<path d="M192 67.3 L206 43" fill="none"/>
+<path d="M222.7 98 L247 84" fill="none"/>
+<circle cx="150" cy="140" r="62"/>
+<path d="M840 115 A38.3 38.3 0 0 1 907.2 128.2 A23.7 23.7 0 0 1 935 160 A23.7 23.7 0 0 1 907.2 191.8 A38.3 38.3 0 0 1 840 205 A38.3 38.3 0 0 1 772.8 191.8 A23.7 23.7 0 0 1 745 160 A23.7 23.7 0 0 1 772.8 128.2 A38.3 38.3 0 0 1 840 115 Z"/>
+<path d="M-40 760 Q60 710 160 760 T360 760 T560 760 T760 760 T960 760 T1160 760 L1160 1040 L-40 1040 Z"/>
+<path d="M110 430 C130 760 330 850 520 850 C720 850 830 740 800 590 C770 480 600 500 520 560 C440 600 330 580 280 520 C230 520 150 490 110 430 Z"/>
+<path d="M300 610 C420 560 560 590 620 650 C580 760 400 780 300 610 Z"/>
+<path d="M400 665 Q450 700 510 690 M380 625 Q450 655 540 645" fill="none"/>
+<path d="M770 360 C850 330 930 350 950 390 C900 440 830 450 770 430 Z"/>
+<path d="M785 398 Q860 405 935 388" fill="none"/>
+<circle cx="640" cy="370" r="170"/>
+<path d="M600 210 C560 130 620 90 650 120 C680 70 740 110 700 212 Z"/>
+<circle cx="695" cy="330" r="32" fill="#000" stroke="none"/>
+<circle cx="705.2" cy="318.8" r="10.6" fill="#fff" stroke="none"/>
+<path d="M520 490 Q640 590 770 480 L790 530 Q650 650 505 545 Z"/>
+<path d="M-20 880 Q60 840 140 880 M300 920 Q380 880 460 920 M640 910 Q720 870 800 910" fill="none"/>
+</g>
+</svg>

@@ -1,0 +1,321 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:colouring_app/app_settings.dart';
+import 'package:colouring_app/art/page_catalog.dart';
+import 'package:colouring_app/celebrate/celebration.dart';
+import 'package:colouring_app/celebrate/cheer.dart';
+import 'package:colouring_app/pages/colouring_page.dart';
+import 'package:colouring_app/pages/gallery_page.dart';
+import 'package:colouring_app/pages/settings_page.dart';
+import 'package:colouring_app/paint/canvas_controller.dart';
+import 'package:colouring_app/paint/canvas_view.dart';
+import 'package:colouring_app/paint/page_store.dart';
+import 'package:colouring_app/paint/patterns.dart';
+import 'package:colouring_app/trace/word_strip.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Set PREVIEW_DIR (and FONT_DIR) to also save pictures of each screen.
+final previewDir = Platform.environment['PREVIEW_DIR'];
+final fontDir = Platform.environment['FONT_DIR'];
+final shot = GlobalKey();
+
+class SilentCheer extends Cheer {
+  SilentCheer(super.settings);
+  final heard = <String>[];
+  @override
+  void letter(String character) => heard.add(character);
+  @override
+  Future<void> word(String word) async => heard.add('Hooray! $word!');
+}
+
+Future<void> snap(WidgetTester tester, String name) async {
+  if (previewDir == null) return;
+  await tester.runAsync(() async {
+    final boundary = shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final image = await boundary.toImage(pixelRatio: 1.5);
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    await File('$previewDir/screen_$name.png').writeAsBytes(png!.buffer.asUint8List());
+  });
+}
+
+/// Lets real async work (decoding, isolates, files) finish between frames.
+Future<void> settle(WidgetTester tester, {int rounds = 12}) async {
+  for (var i = 0; i < rounds; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+void main() {
+  late Directory folder;
+  late AppSettings settings;
+  late SilentCheer cheer;
+
+  Future<void> start(WidgetTester tester, Widget Function() home) async {
+    // Pixel 6a: 1080 x 2400 at 2.625, with its camera cut-out.
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    tester.view.padding = const FakeViewPadding(top: 128);
+    addTearDown(tester.view.reset);
+    // Cached loads belong to the previous test's clock and would never finish.
+    rootBundle.clear();
+    await tester.runAsync(() async {
+      if (fontDir != null) {
+        for (final (family, file) in [
+          ('MaterialIcons', 'MaterialIcons-Regular.otf'),
+          ('Roboto', 'Roboto-Regular.ttf'),
+        ]) {
+          final bytes = await File('$fontDir/$file').readAsBytes();
+          await (FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+        }
+      }
+      await PatternLibrary.load();
+      folder = await Directory.systemTemp.createTemp('colouring_screens');
+      SharedPreferences.setMockInitialValues({});
+      settings = AppSettings(await SharedPreferences.getInstance());
+      cheer = SilentCheer(settings);
+    });
+    addTearDown(() async {
+      try {
+        await folder.delete(recursive: true);
+      } on FileSystemException {
+        // Windows may still hold a file open; it is only a temp folder.
+      }
+    });
+    await tester.pumpWidget(RepaintBoundary(
+      key: shot,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6C5CE7)),
+          scaffoldBackgroundColor: const Color(0xFFFFF6E5),
+        ),
+        home: home(),
+      ),
+    ));
+    await settle(tester);
+  }
+
+  ColouringPage lion() => ColouringPage(
+    page: ArtPage('assets/pages/animals/lion.svg'),
+    settings: settings,
+    store: PageStore(folder),
+    cheer: cheer,
+  );
+
+  CanvasController canvasOf(WidgetTester tester) =>
+      tester.widget<CanvasView>(find.byType(CanvasView)).controller;
+
+  testWidgets('colour the lion, then trace its word', (tester) async {
+    await start(tester, lion);
+    final rect = tester.getRect(find.byType(CanvasView));
+    Offset on(double x, double y) => rect.topLeft + Offset(x, y) * (rect.width / 1000);
+
+    Future<void> fill(String brush, double x, double y) async {
+      final swatch = find.bySemanticsLabel(brush);
+      await tester.tap(swatch);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tapAt(on(x, y));
+      await settle(tester, rounds: 3);
+    }
+
+    // The brush is ready to use straight away; the bucket has to be chosen.
+    expect(tester.widget<CanvasView>(find.byType(CanvasView)).tool, Tool.marker);
+    await tester.tap(find.bySemanticsLabel('Fill'));
+    await tester.pump();
+    await fill('Orange', 500, 170);
+    await fill('Yellow', 500, 270);
+    await fill('Night sky', 250, 60);
+    await fill('Hearts', 100, 960);
+    await fill('Polka dots', 500, 800);
+    expect(canvasOf(tester).base, isNotNull);
+
+    await tester.tap(find.bySemanticsLabel('Marker'));
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Red'));
+    await tester.pump(const Duration(milliseconds: 200));
+    final pen = await tester.startGesture(on(330, 750));
+    for (var x = 340.0; x < 900; x += 20) {
+      await pen.moveTo(on(x, 750));
+    }
+    await pen.up();
+    await settle(tester, rounds: 4);
+    await snap(tester, 'coloured');
+
+    final strip = find.byType(WordStrip);
+    final trace = tester.widget<WordStrip>(strip).controller;
+    final box = tester.getRect(strip);
+    final fit = WordFit(box.size, trace);
+    for (var i = 0; i < trace.letters.length; i++) {
+      for (final stroke in trace.letters[i].strokes) {
+        final finger = await tester.startGesture(box.topLeft + fit.toScreen(stroke.first));
+        for (final d in stroke.skip(1)) {
+          await finger.moveTo(box.topLeft + fit.toScreen(d));
+        }
+        await finger.up();
+      }
+      await tester.pump(const Duration(milliseconds: 16));
+      for (var k = 0; k < 8; k++) {
+        await tester.pump(const Duration(milliseconds: 30));
+      }
+      if (i == 1) await snap(tester, 'letter');
+    }
+    for (var i = 0; i < 45; i++) {
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    await snap(tester, 'hooray');
+    expect(cheer.heard, ['L', 'i', 'o', 'Hooray! Lion!']);
+
+    for (var i = 0; i < 200; i++) {
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    expect(find.bySemanticsLabel('Trace again'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a second finger and a short press on the bin do nothing', (tester) async {
+    await start(tester, lion);
+    final rect = tester.getRect(find.byType(CanvasView));
+    await tester.tap(find.bySemanticsLabel('Marker'));
+    await tester.pump();
+    final first = await tester.startGesture(rect.center);
+    final palm = await tester.startGesture(rect.topLeft + const Offset(20, 20));
+    expect(canvasOf(tester).pending.length, 1);
+    await palm.up();
+    await first.up();
+    await settle(tester, rounds: 4);
+    expect(canvasOf(tester).base, isNotNull);
+    await tester.tap(find.bySemanticsLabel('Hold to start again'));
+    await settle(tester, rounds: 2);
+    expect(canvasOf(tester).base, isNotNull);
+    await tester.longPress(find.bySemanticsLabel('Hold to start again'));
+    await settle(tester, rounds: 2);
+    expect(canvasOf(tester).base, isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('big kids have no bucket and draw over lines', (tester) async {
+    await start(tester, () {
+      settings.mode = AgeMode.big;
+      return lion();
+    });
+    expect(find.bySemanticsLabel('Fill'), findsNothing);
+    expect(tester.widget<CanvasView>(find.byType(CanvasView)).stayInside, isFalse);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('gallery opens a picture, keeps the colouring, comes home', (tester) async {
+    await start(tester, () => GalleryPage(
+      settings: settings, store: PageStore(folder), cheer: cheer));
+    await snap(tester, 'gallery');
+    await tester.tap(find.bySemanticsLabel('Boat'));
+    await settle(tester);
+    final rect = tester.getRect(find.byType(CanvasView));
+    await tester.tapAt(rect.topLeft + const Offset(150, 20));
+    await settle(tester, rounds: 4);
+    // The back gesture is ignored.
+    await tester.binding.handlePopRoute();
+    await settle(tester, rounds: 4);
+    expect(find.byType(CanvasView), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Home'));
+    await settle(tester, rounds: 60);
+    expect(find.byType(CanvasView), findsNothing);
+    expect(File('${folder.path}/boat.paint.png').existsSync(), isTrue);
+    // The gallery now shows the coloured-in version.
+    expect(
+      find.descendant(of: find.bySemanticsLabel('Boat'), matching: find.byType(Image)),
+      findsOneWidget,
+    );
+    await snap(tester, 'gallery_after');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('sections show only their own pictures', (tester) async {
+    await start(tester, () => GalleryPage(
+      settings: settings, store: PageStore(folder), cheer: cheer));
+    await tester.tap(find.bySemanticsLabel('Trains pictures'));
+    await settle(tester, rounds: 4);
+    expect(find.bySemanticsLabel('Bridge'), findsOneWidget);
+    expect(find.bySemanticsLabel('Boat'), findsNothing);
+    await snap(tester, 'trains');
+    await tester.tap(find.bySemanticsLabel('Animals pictures'));
+    await settle(tester, rounds: 4);
+    expect(find.bySemanticsLabel('Lion'), findsOneWidget);
+    expect(find.bySemanticsLabel('Bridge'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('All pictures'));
+    await settle(tester, rounds: 4);
+    expect(find.bySemanticsLabel('Ambulance'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final (name, capital) in [('fire_engine', 70), ('ambulance', 75), ('helicopter', 70)]) {
+    testWidgets('$name traces over two lines with big letters', (tester) async {
+      await start(tester, () => ColouringPage(
+        page: ArtPage('assets/pages/machines/$name.svg'),
+        settings: settings, store: PageStore(folder), cheer: cheer));
+      final strip = find.byType(WordStrip);
+      final trace = tester.widget<WordStrip>(strip).controller;
+      final box = tester.getRect(strip);
+      final fit = WordFit(box.size, trace);
+      expect(trace.lineCount, 2);
+      expect(fit.scale * 100, greaterThan(capital));
+      for (final l in trace.letters) {
+        for (final d in l.strokes.expand((s) => s)) {
+          expect((Offset.zero & box.size).contains(fit.toScreen(d)), isTrue, reason: l.character);
+        }
+      }
+      await snap(tester, name);
+      for (final l in trace.letters) {
+        for (final stroke in l.strokes) {
+          final finger = await tester.startGesture(box.topLeft + fit.toScreen(stroke.first));
+          for (final d in stroke.skip(1)) {
+            await finger.moveTo(box.topLeft + fit.toScreen(d));
+          }
+          await finger.up();
+        }
+      }
+      expect(trace.isDone, isTrue);
+      expect(cheer.heard.last, startsWith('Hooray!'));
+      for (var i = 0; i < 200; i++) {
+        await tester.pump(const Duration(milliseconds: 30));
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('settings need a three second hold', (tester) async {
+    await start(tester, () => GalleryPage(
+      settings: settings, store: PageStore(folder), cheer: cheer));
+    final gear = find.byType(HoldButton);
+    await tester.tap(gear);
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.byType(SettingsPage), findsNothing);
+    final hold = await tester.startGesture(tester.getCenter(gear));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 3100));
+    await hold.up();
+    await settle(tester, rounds: 8);
+    expect(find.byType(SettingsPage), findsOneWidget);
+    await snap(tester, 'settings');
+    await tester.tap(find.text('Big kids'));
+    await tester.pump();
+    expect(settings.fillBucket, isFalse);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('effects finish by themselves', (tester) async {
+    final key = GlobalKey<CelebrationOverlayState>();
+    await tester.pumpWidget(MaterialApp(
+      home: CelebrationOverlay(key: key, child: const SizedBox.expand())));
+    key.currentState!.letter(const Offset(50, 50));
+    key.currentState!.word('Hooray!');
+    await tester.pumpAndSettle(const Duration(milliseconds: 40));
+  });
+}

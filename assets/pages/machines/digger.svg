@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<rect x="-20" y="-20" width="1040" height="1040" fill="#fff"/>
+<g fill="#fff" stroke="#000" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+<path d="M192 110 L220 110" fill="none"/>
+<path d="M182.4 146 L206.6 160" fill="none"/>
+<path d="M156 172.4 L170 196.6" fill="none"/>
+<path d="M120 182 L120 210" fill="none"/>
+<path d="M84 172.4 L70 196.6" fill="none"/>
+<path d="M57.6 146 L33.4 160" fill="none"/>
+<path d="M48 110 L20 110" fill="none"/>
+<path d="M57.6 74 L33.4 60" fill="none"/>
+<path d="M84 47.6 L70 23.4" fill="none"/>
+<path d="M120 38 L120 10" fill="none"/>
+<path d="M156 47.6 L170 23.4" fill="none"/>
+<path d="M182.4 74 L206.6 60" fill="none"/>
+<circle cx="120" cy="110" r="50"/>
+<path d="M380 79.5 A34.5 34.5 0 0 1 440.5 91.4 A21.3 21.3 0 0 1 465.5 120 A21.3 21.3 0 0 1 440.5 148.6 A34.5 34.5 0 0 1 380 160.5 A34.5 34.5 0 0 1 319.5 148.6 A21.3 21.3 0 0 1 294.5 120 A21.3 21.3 0 0 1 319.5 91.4 A34.5 34.5 0 0 1 380 79.5 Z"/>
+<path d="M-40 890 Q500 830 1040 890 L1040 1040 L-40 1040 Z"/>
+<path d="M640 900 Q760 770 850 800 Q950 790 1040 900 Z"/>
+<rect x="60" y="575" width="180" height="170" rx="34"/>
+<rect x="110" y="550" width="470" height="200" rx="30"/>
+<rect x="300" y="350" width="240" height="260" rx="26"/>
+<rect x="340" y="392" width="160" height="140" rx="16"/>
+<circle cx="420" cy="470" r="48"/>
+<circle cx="403.2" cy="465.2" r="7" fill="#000" stroke="none"/>
+<circle cx="436.8" cy="465.2" r="7" fill="#000" stroke="none"/>
+<path d="M400.8 484.4 Q420 506 439.2 484.4" fill="none"/>
+<rect x="80" y="750" width="540" height="140" rx="70"/>
+<circle cx="150" cy="820" r="42"/>
+<circle cx="283" cy="820" r="42"/>
+<circle cx="417" cy="820" r="42"/>
+<circle cx="550" cy="820" r="42"/>
+<path d="M500 640 L640 250 Q670 200 730 220 L775 290 L735 335 L685 330 L590 660 Z"/>
+<path d="M690 235 L775 255 L910 560 L835 600 Z"/>
+<path d="M795 590 L925 545 C985 630 970 750 880 790 C830 800 770 770 745 720 L830 700 Z"/>
+<circle cx="722" cy="275" r="26"/>
+<circle cx="868" cy="572" r="26"/>
+<circle cx="555" cy="630" r="28"/>
+</g>
+</svg>

@@ -179,7 +179,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a second finger and a short press on the bin do nothing', (tester) async {
+  testWidgets('a second finger does nothing', (tester) async {
     await start(tester, lion);
     final rect = tester.getRect(find.byType(CanvasView));
     await tester.tap(find.bySemanticsLabel('Marker'));
@@ -191,11 +191,44 @@ void main() {
     await first.up();
     await settle(tester, rounds: 4);
     expect(canvasOf(tester).base, isNotNull);
-    await tester.tap(find.bySemanticsLabel('Hold to start again'));
-    await settle(tester, rounds: 2);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('tapping the bin clears the picture for good, and undo restores it', (tester) async {
+    await start(tester, () => GalleryPage(
+      settings: settings, store: PageStore(folder), cheer: cheer));
+    Future<void> open() async {
+      await tester.tap(find.bySemanticsLabel('Boat'));
+      await settle(tester);
+    }
+    Future<void> goHome() async {
+      await tester.tap(find.bySemanticsLabel('Home'));
+      await settle(tester, rounds: 25);
+    }
+    final saved = File('${folder.path}/boat.paint.png');
+    final bin = find.bySemanticsLabel('Start again');
+
+    // Colour it and leave, so the bin is tried on a restored picture.
+    await open();
+    await tester.tapAt(tester.getCenter(find.byType(CanvasView)));
+    await settle(tester, rounds: 4);
+    await goHome();
+    expect(saved.existsSync(), isTrue);
+
+    await open();
     expect(canvasOf(tester).base, isNotNull);
-    await tester.longPress(find.bySemanticsLabel('Hold to start again'));
-    await settle(tester, rounds: 2);
+    await tester.tap(bin);
+    await settle(tester, rounds: 3);
+    expect(canvasOf(tester).base, isNull);
+    await tester.tap(find.bySemanticsLabel('Undo'));
+    await settle(tester, rounds: 3);
+    expect(canvasOf(tester).base, isNotNull);
+    await tester.tap(bin);
+    await settle(tester, rounds: 3);
+    await goHome();
+    expect(saved.existsSync(), isFalse);
+
+    await open();
     expect(canvasOf(tester).base, isNull);
     await tester.pumpWidget(const SizedBox());
   });

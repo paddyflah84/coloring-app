@@ -190,9 +190,8 @@ class _ColouringPageState extends State<ColouringPage> with WidgetsBindingObserv
             const SizedBox(width: 8),
             BigButton(
               icon: Icons.delete_rounded,
-              label: 'Hold to start again',
-              onTap: () {},
-              onLongPress: canvas?.clear,
+              label: 'Start again',
+              onTap: canvas?.clear,
             ),
           ],
         ),
@@ -274,7 +273,6 @@ class BigButton extends StatelessWidget {
     this.child,
     required this.label,
     this.onTap,
-    this.onLongPress,
     this.selected = false,
   });
 
@@ -282,12 +280,11 @@ class BigButton extends StatelessWidget {
   final Widget? child;
   final String label;
   final VoidCallback? onTap;
-  final VoidCallback? onLongPress;
   final bool selected;
 
   @override
   Widget build(BuildContext context) {
-    final enabled = onTap != null || onLongPress != null;
+    final enabled = onTap != null;
     return Semantics(
       label: label,
       button: true,
@@ -303,7 +300,6 @@ class BigButton extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          onLongPress: onLongPress,
           child: SizedBox.square(
             dimension: 56,
             child: Center(

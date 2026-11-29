@@ -1,4 +1,4 @@
-# Colouring
+# ColorVibe
 
 A colouring and letter-tracing app for children aged 3-5. Built with Flutter for Android, and works entirely offline.
 
@@ -29,7 +29,7 @@ Hold the gear in the gallery for **three seconds** to open settings.
 | Fill bucket | On | Off |
 | Tracing | Very forgiving | Needs more care |
 
-The fill bucket, sounds and speech can also be switched separately. To wipe a picture, hold the bin. Undo brings it back.
+The fill bucket, sounds and speech can also be switched separately. To wipe a picture, tap the bin. Undo brings it back until you leave the picture.
 
 **Keeping a child in the app:** Android's app pinning does this. Search Settings for "App pinning" and turn it on, then open recent apps, tap the app's icon and choose *Pin*.
 
@@ -44,6 +44,7 @@ flutter analyze
 flutter test
 node tool/make_art.mjs      # regenerate the starter pictures
 node tool/make_sounds.mjs   # regenerate the sounds
+powershell -ExecutionPolicy Bypass -File tool/make_icon.ps1   # regenerate the app icon
 ```
 
 | Folder | What is there |

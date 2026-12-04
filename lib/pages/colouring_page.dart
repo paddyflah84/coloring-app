@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +12,9 @@ import '../paint/brush.dart';
 import '../paint/canvas_controller.dart';
 import '../paint/canvas_view.dart';
 import '../paint/page_store.dart';
+import '../trace/letters.dart';
 import '../trace/trace_controller.dart';
+import '../trace/word_bank.dart';
 import '../trace/word_strip.dart';
 import 'palette.dart';
 
@@ -35,10 +38,16 @@ class ColouringPage extends StatefulWidget {
 
 class _ColouringPageState extends State<ColouringPage> with WidgetsBindingObserver {
   final _party = GlobalKey<CelebrationOverlayState>();
-  late final TraceController _trace = TraceController(
-    widget.page.word,
-    tolerance: widget.settings.traceTolerance,
-  );
+  /// The picture's word, then related words, traced one after another.
+  late List<String> _words = [widget.page.word];
+  int _wordIndex = 0;
+  int _round = 0;
+  late TraceController _trace = _tracer(_words.first);
+  final List<TraceController> _oldTracers = [];
+  Timer? _nextWord;
+
+  /// Pause after the hooray before the next word arrives.
+  static const Duration kNextWordDelay = Duration(milliseconds: 3400);
   LineArt? _art;
   CanvasController? _canvas;
   Object? _error;
@@ -52,6 +61,28 @@ class _ColouringPageState extends State<ColouringPage> with WidgetsBindingObserv
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _load();
+    _loadWords();
+  }
+
+  Future<void> _loadWords() async {
+    final words = (await WordBank.load()).wordsFor(widget.page);
+    if (mounted) setState(() => _words = words);
+  }
+
+  TraceController _tracer(String word) =>
+      TraceController(word, tolerance: widget.settings.traceTolerance);
+
+  void _showWord(int index, {bool say = true}) {
+    _nextWord?.cancel();
+    setState(() {
+      // The old strip may still be sliding out, so its controller is kept
+      // until the page closes.
+      _oldTracers.add(_trace);
+      _wordIndex = index;
+      _round++;
+      _trace = _tracer(_words[index]);
+    });
+    if (say) widget.cheer.say(_words[index]);
   }
 
   Future<void> _load() async {
@@ -80,7 +111,11 @@ class _ColouringPageState extends State<ColouringPage> with WidgetsBindingObserv
     WidgetsBinding.instance.removeObserver(this);
     _canvas?.dispose();
     _art?.dispose();
+    _nextWord?.cancel();
     _trace.dispose();
+    for (final t in _oldTracers) {
+      t.dispose();
+    }
     super.dispose();
   }
 
@@ -100,7 +135,12 @@ class _ColouringPageState extends State<ColouringPage> with WidgetsBindingObserv
 
   void _wordDone() {
     _party.currentState?.word('Hooray!');
-    widget.cheer.word(widget.page.word);
+    widget.cheer.word(_trace.word);
+    if (_wordIndex + 1 < _words.length) {
+      _nextWord = Timer(kNextWordDelay, () {
+        if (mounted) _showWord(_wordIndex + 1);
+      });
+    }
   }
 
   @override
@@ -113,8 +153,10 @@ class _ColouringPageState extends State<ColouringPage> with WidgetsBindingObserv
           key: _party,
           child: SafeArea(
             child: LayoutBuilder(builder: (context, box) {
-              // Words on two lines need more room, so the picture gives some up.
-              final share = _trace.lineCount > 1 ? 0.39 : 0.46;
+              // Words on two lines need more room, so the picture gives some
+              // up. Decided for the whole list, so it does not jump between words.
+              final twoLines = _words.any((w) => splitWord(w).length > 1);
+              final share = twoLines ? 0.39 : 0.46;
               final side = math.min(box.maxWidth - 16, box.maxHeight * share);
               return Column(
                 children: [
@@ -201,30 +243,70 @@ class _ColouringPageState extends State<ColouringPage> with WidgetsBindingObserv
 
   Widget _wordRow() {
     if (_trace.letters.isEmpty) return const SizedBox();
+    final last = _wordIndex == _words.length - 1;
     return Stack(
       children: [
         Positioned.fill(
-          child: WordStrip(
-            controller: _trace,
-            onLetterDone: _letterDone,
-            onWordDone: _wordDone,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 500),
+            transitionBuilder: (child, animation) => SlideTransition(
+              position: Tween(begin: const Offset(1, 0), end: Offset.zero).animate(
+                CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
+              ),
+              child: FadeTransition(opacity: animation, child: child),
+            ),
+            child: WordStrip(
+              key: ValueKey(_round),
+              controller: _trace,
+              onLetterDone: _letterDone,
+              onWordDone: _wordDone,
+            ),
           ),
         ),
+        if (_words.length > 1)
+          Positioned(left: 10, bottom: 8, child: _progressDots()),
         Positioned(
           right: 4,
           bottom: 4,
           child: ListenableBuilder(
             listenable: _trace,
-            builder: (context, _) => _trace.isDone
+            builder: (context, _) => _trace.isDone && last
                 ? BigButton(
                     icon: Icons.replay_rounded,
                     label: 'Trace again',
-                    onTap: _trace.reset,
+                    onTap: () => _showWord(0),
                   )
                 : const SizedBox(),
           ),
         ),
       ],
+    );
+  }
+
+  /// One dot per word; the finished ones are filled in.
+  Widget _progressDots() {
+    return Semantics(
+      label: 'Word ${_wordIndex + 1} of ${_words.length}',
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < _words.length; i++)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              margin: const EdgeInsets.only(right: 5),
+              width: i == _wordIndex ? 14 : 9,
+              height: 9,
+              decoration: BoxDecoration(
+                color: i < _wordIndex ? const Color(0xFF2ECC71) : const Color(0xFFD5D8E2),
+                borderRadius: BorderRadius.circular(5),
+                border: i == _wordIndex
+                    ? Border.all(color: const Color(0xFF2ECC71), width: 2)
+                    : null,
+              ),
+            ),
+        ],
+      ),
     );
   }
 

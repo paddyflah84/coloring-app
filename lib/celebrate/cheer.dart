@@ -25,6 +25,9 @@ class Cheer {
     await _say('Hooray! $word!');
   }
 
+  /// Reads a new word out, so children who cannot read yet know what it is.
+  Future<void> say(String word) => _say(word);
+
   Future<void> _play(String file) async {
     if (!_settings.sound) return;
     try {

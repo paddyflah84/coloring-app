@@ -15,6 +15,15 @@ Drop a picture into one of these folders and rebuild. No code changes are needed
 - Give every picture a different name, even across folders.
 - Words of up to about 6 letters trace best. Very long ones go on two lines, with a slightly smaller picture.
 
+## More words to trace
+
+After a picture's own word, children trace related words, listed in `assets/words.json`:
+
+- `pictures`: words for one picture, by file name (`"lion": ["Mane", "Roar"]`). These come first, in order.
+- `sections`: words shared by every picture in a folder. These follow, shuffled.
+
+Use letters and spaces only. Long words and two-word phrases go on two lines. A new picture with no entry just has its own word, but `flutter test` reminds you to add some.
+
 ## Prompt for an AI image generator
 
 Replace the word in capitals:

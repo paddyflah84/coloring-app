@@ -1,0 +1,50 @@
+{
+  "_readme": "More words to trace after a picture's own word. 'pictures' are matched by file name and come first, in this order. 'sections' are matched by folder and follow, shuffled. Use letters and spaces only; keep words short.",
+  "sections": {
+    "animals": ["Eyes", "Nose", "Mouth", "Happy", "Friend"],
+    "trains": ["Track", "Station", "Ticket", "Driver", "Whistle", "Choo choo", "All aboard"],
+    "machines": ["Go", "Stop", "Fast", "Slow", "Big", "Driver"]
+  },
+  "pictures": {
+    "cat": ["Meow", "Purr", "Kitten", "Whiskers", "Tail"],
+    "dog": ["Woof", "Puppy", "Bone", "Paw", "Lead"],
+    "duck": ["Quack", "Pond", "Duckling", "Beak", "Wings"],
+    "fish": ["Fins", "Swim", "Bubbles", "Sea", "Scales"],
+    "frog": ["Ribbit", "Hop", "Pond", "Tadpole", "Lily pad"],
+    "lion": ["Mane", "Roar", "Paw", "Tail", "Cub"],
+
+    "bridge": ["River", "Arch", "High", "Water"],
+    "diesel": ["Horn", "Toot toot", "Rails"],
+    "engine": ["Steam", "Chimney", "Coal", "Puff"],
+    "express": ["Fast", "Zoom", "Speed"],
+    "metro": ["Tunnel", "Doors", "Lights", "City"],
+    "monorail": ["High", "Beam", "Sky"],
+    "train": ["Steam", "Smoke", "Carriage", "Wheels"],
+    "tram": ["Ding ding", "Wires", "Town", "Bell"],
+    "tunnel": ["Dark", "Hill", "Echo"],
+    "wagon": ["Coal", "Load", "Tank", "Heavy"],
+
+    "ambulance": ["Nurse", "Doctor", "Help", "Siren"],
+    "boat": ["Sail", "Sea", "Waves", "Fish"],
+    "bus": ["Seats", "School", "Bell", "Stop"],
+    "car": ["Drive", "Wheel", "Road"],
+    "crane": ["Lift", "Hook", "Tall", "Build"],
+    "digger": ["Dig", "Scoop", "Dirt", "Bucket", "Hole"],
+    "dozer": ["Push", "Blade", "Dirt"],
+    "dumper": ["Dump", "Load", "Sand", "Rocks"],
+    "fire_engine": ["Fire", "Ladder", "Hose", "Siren", "Water"],
+    "forklift": ["Lift", "Boxes", "Forks"],
+    "helicopter": ["Fly", "Rotor", "Pilot", "Sky"],
+    "lorry": ["Load", "Boxes", "Wheels"],
+    "mixer": ["Mix", "Spin", "Cement"],
+    "plane": ["Fly", "Wings", "Sky", "Pilot", "Clouds"],
+    "rocket": ["Moon", "Stars", "Space", "Blast off"],
+    "roller": ["Flat", "Roll", "Road"],
+    "taxi": ["Car", "Ride", "Town"],
+    "tractor": ["Farm", "Field", "Mud", "Hay", "Farmer"],
+    "van": ["Post", "Letter", "Parcel"],
+
+    "house": ["Door", "Window", "Roof", "Home"],
+    "tree": ["Apple", "Leaf", "Branch", "Nest"]
+  }
+}

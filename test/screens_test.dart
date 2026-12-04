@@ -12,6 +12,7 @@ import 'package:colouring_app/paint/canvas_controller.dart';
 import 'package:colouring_app/paint/canvas_view.dart';
 import 'package:colouring_app/paint/page_store.dart';
 import 'package:colouring_app/paint/patterns.dart';
+import 'package:colouring_app/trace/trace_controller.dart';
 import 'package:colouring_app/trace/word_strip.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -31,6 +32,35 @@ class SilentCheer extends Cheer {
   void letter(String character) => heard.add(character);
   @override
   Future<void> word(String word) async => heard.add('Hooray! $word!');
+  @override
+  Future<void> say(String word) async => heard.add('Say $word');
+}
+
+TraceController currentTrace(WidgetTester tester) =>
+    tester.widget<WordStrip>(find.byType(WordStrip).last).controller;
+
+/// Traces every stroke of the word on screen, as a finger would.
+Future<void> traceCurrentWord(WidgetTester tester) async {
+  final strip = find.byType(WordStrip).last;
+  final trace = tester.widget<WordStrip>(strip).controller;
+  final box = tester.getRect(strip);
+  final fit = WordFit(box.size, trace);
+  for (final letter in trace.letters) {
+    for (final stroke in letter.strokes) {
+      final finger = await tester.startGesture(box.topLeft + fit.toScreen(stroke.first));
+      for (final d in stroke.skip(1)) {
+        await finger.moveTo(box.topLeft + fit.toScreen(d));
+      }
+      await finger.up();
+    }
+  }
+  expect(trace.isDone, isTrue, reason: trace.word);
+}
+
+Future<void> waitForNextWord(WidgetTester tester) async {
+  for (var i = 0; i < 140; i++) {
+    await tester.pump(const Duration(milliseconds: 30));
+  }
 }
 
 Future<void> snap(WidgetTester tester, String name) async {
@@ -171,10 +201,29 @@ void main() {
     await snap(tester, 'hooray');
     expect(cheer.heard, ['L', 'i', 'o', 'Hooray! Lion!']);
 
-    for (var i = 0; i < 200; i++) {
-      await tester.pump(const Duration(milliseconds: 30));
+    // The next word arrives by itself and is read out.
+    await waitForNextWord(tester);
+    expect(currentTrace(tester).word, 'Mane');
+    expect(cheer.heard.last, 'Say Mane');
+    expect(find.bySemanticsLabel('Trace again'), findsNothing);
+    await snap(tester, 'next_word');
+
+    // Through every word to the end, then start again.
+    final words = <String>['Lion', 'Mane'];
+    while (find.bySemanticsLabel('Trace again').evaluate().isEmpty) {
+      await traceCurrentWord(tester);
+      await waitForNextWord(tester);
+      if (find.bySemanticsLabel('Trace again').evaluate().isEmpty) {
+        words.add(currentTrace(tester).word);
+      }
     }
-    expect(find.bySemanticsLabel('Trace again'), findsOneWidget);
+    expect(words.take(6), ['Lion', 'Mane', 'Roar', 'Paw', 'Tail', 'Cub']);
+    expect(words.toSet().length, words.length);
+    expect(words, containsAll(['Eyes', 'Nose', 'Mouth', 'Happy', 'Friend']));
+    expect(find.bySemanticsLabel('Word ${words.length} of ${words.length}'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Trace again'));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(currentTrace(tester).word, 'Lion');
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

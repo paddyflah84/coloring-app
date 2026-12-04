@@ -1,4 +1,4 @@
-# ColorVibe
+# SquiggleWords
 
 A colouring and letter-tracing app for children aged 3-5. Built with Flutter for Android, and works entirely offline.
 

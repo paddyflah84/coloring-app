@@ -1,4 +1,4 @@
-# Draws the ColorVibe launcher icon and writes every Android size.
+# Draws the SquiggleWords launcher icon and writes every Android size.
 # Run from the project root:  powershell -ExecutionPolicy Bypass -File tool\make_icon.ps1
 # Needs Google Chrome, which turns the drawing into pixels.
 param([string]$Chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe')

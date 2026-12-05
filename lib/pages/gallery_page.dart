@@ -203,11 +203,15 @@ class _GalleryPageState extends State<GalleryPage> {
           onTap: () => _open(page),
           child: Padding(
             padding: const EdgeInsets.all(8),
-            child: thumb != null
-                ? Image.memory(thumb, gaplessPlayback: true)
-                : page.isSvg
-                ? SvgPicture.asset(page.asset)
-                : Image.asset(page.asset, cacheWidth: 500),
+            // The tile's radius less the padding, so both curves run parallel.
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: thumb != null
+                  ? Image.memory(thumb, gaplessPlayback: true)
+                  : page.isSvg
+                  ? SvgPicture.asset(page.asset)
+                  : Image.asset(page.asset, cacheWidth: 500),
+            ),
           ),
         ),
       ),

@@ -11,6 +11,7 @@ import {
   flower, ground, wheel,
 } from './art_kit.mjs';
 import { trains, machines } from './art_machines.mjs';
+import { farm, zoo, pond } from './art_animals.mjs';
 
 const pages = {
   lion: [
@@ -213,7 +214,9 @@ const pages = {
 // Each section of the gallery is a folder; anything unlisted is in the top
 // folder and shows under "All" only.
 const sections = {
-  animals: ['cat', 'dog', 'duck', 'fish', 'frog', 'lion'],
+  farm: ['cat', 'dog', ...Object.keys(farm)],
+  zoo: ['lion', ...Object.keys(zoo)],
+  pond: ['duck', 'fish', 'frog', ...Object.keys(pond)],
   trains: Object.keys(trains),
   machines: [...Object.keys(machines), 'boat', 'bus', 'car', 'rocket'],
 };
@@ -221,7 +224,7 @@ const folderOf = (name) => {
   const s = Object.keys(sections).find((k) => sections[k].includes(name));
   return 'assets/pages' + (s ? '/' + s : '');
 };
-const all = { ...pages, ...trains, ...machines };
+const all = { ...pages, ...trains, ...machines, ...farm, ...zoo, ...pond };
 for (const [name, parts] of Object.entries(all)) {
   const body = parts.join('\n').replaceAll('><', '>\n<');
   mkdirSync(folderOf(name), { recursive: true });

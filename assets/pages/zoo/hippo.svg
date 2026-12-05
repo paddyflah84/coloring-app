@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<rect x="-20" y="-20" width="1040" height="1040" fill="#fff"/>
+<g fill="#fff" stroke="#000" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+<path d="M930 110 L958 110" fill="none"/>
+<path d="M920.6 145 L944.9 159" fill="none"/>
+<path d="M895 170.6 L909 194.9" fill="none"/>
+<path d="M860 180 L860 208" fill="none"/>
+<path d="M825 170.6 L811 194.9" fill="none"/>
+<path d="M799.4 145 L775.1 159" fill="none"/>
+<path d="M790 110 L762 110" fill="none"/>
+<path d="M799.4 75 L775.1 61" fill="none"/>
+<path d="M825 49.4 L811 25.1" fill="none"/>
+<path d="M860 40 L860 12" fill="none"/>
+<path d="M895 49.4 L909 25.1" fill="none"/>
+<path d="M920.6 75 L944.9 61" fill="none"/>
+<circle cx="860" cy="110" r="48"/>
+<path d="M170 84 A30.7 30.7 0 0 1 223.7 94.5 A18.9 18.9 0 0 1 246 120 A18.9 18.9 0 0 1 223.7 145.5 A30.7 30.7 0 0 1 170 156 A30.7 30.7 0 0 1 116.3 145.5 A18.9 18.9 0 0 1 94 120 A18.9 18.9 0 0 1 116.3 94.5 A30.7 30.7 0 0 1 170 84 Z"/>
+<circle cx="360" cy="250" r="40"/>
+<circle cx="360" cy="250" r="20"/>
+<circle cx="640" cy="250" r="40"/>
+<circle cx="640" cy="250" r="20"/>
+<ellipse cx="500" cy="360" rx="200" ry="140"/>
+<ellipse cx="500" cy="560" rx="270" ry="170"/>
+<circle cx="410" cy="270" r="50"/>
+<circle cx="590" cy="270" r="50"/>
+<circle cx="410" cy="275" r="20" fill="#000" stroke="none"/>
+<circle cx="416.4" cy="268" r="6.6" fill="#fff" stroke="none"/>
+<circle cx="590" cy="275" r="20" fill="#000" stroke="none"/>
+<circle cx="596.4" cy="268" r="6.6" fill="#fff" stroke="none"/>
+<ellipse cx="410" cy="500" rx="24" ry="16"/>
+<ellipse cx="590" cy="500" rx="24" ry="16"/>
+<path d="M300 620 Q500 690 700 620" fill="none"/>
+<rect x="410" y="648" width="28" height="36" rx="6"/>
+<rect x="562" y="648" width="28" height="36" rx="6"/>
+<path d="M-40 705 Q60 660 160 705 T360 705 T560 705 T760 705 T960 705 T1160 705 L1160 1040 L-40 1040 Z"/>
+<path d="M180 830 L250 818 C250 870 110 870 110 830 C110 796 230 790 242 804 Z"/>
+<path d="M820 870 L890 858 C890 910 750 910 750 870 C750 836 870 830 882 844 Z"/>
+<path d="M180 790 L180 859" fill="none"/>
+<path d="M180 758.8 A17.5 17.5 0 0 1 207 774.4 A17.5 17.5 0 0 1 207 805.6 A17.5 17.5 0 0 1 180 821.2 A17.5 17.5 0 0 1 153 805.6 A17.5 17.5 0 0 1 153 774.4 A17.5 17.5 0 0 1 180 758.8 Z"/>
+<circle cx="180" cy="790" r="13.2"/>
+</g>
+</svg>

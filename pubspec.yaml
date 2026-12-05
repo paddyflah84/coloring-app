@@ -64,7 +64,9 @@ flutter:
 
   assets:
     - assets/pages/
-    - assets/pages/animals/
+    - assets/pages/farm/
+    - assets/pages/zoo/
+    - assets/pages/pond/
     - assets/pages/trains/
     - assets/pages/machines/
     - assets/sounds/

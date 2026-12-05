@@ -1,7 +1,9 @@
 {
   "_readme": "More words to trace after a picture's own word. 'pictures' are matched by file name and come first, in this order. 'sections' are matched by folder and follow, shuffled. Use letters and spaces only; keep words short.",
   "sections": {
-    "animals": ["Eyes", "Nose", "Mouth", "Happy", "Friend"],
+    "farm": ["Farm", "Farmer", "Barn", "Field", "Gate"],
+    "zoo": ["Zoo", "Keeper", "Wild", "Friend", "Big"],
+    "pond": ["Pond", "Water", "Splash", "Swim", "Reeds"],
     "trains": ["Track", "Station", "Ticket", "Driver", "Whistle", "Choo choo", "All aboard"],
     "machines": ["Go", "Stop", "Fast", "Slow", "Big", "Driver"]
   },
@@ -12,6 +14,35 @@
     "fish": ["Fins", "Swim", "Bubbles", "Sea", "Scales"],
     "frog": ["Ribbit", "Hop", "Pond", "Tadpole", "Lily pad"],
     "lion": ["Mane", "Roar", "Paw", "Tail", "Cub"],
+
+    "cow": ["Moo", "Milk", "Calf", "Grass"],
+    "pig": ["Oink", "Mud", "Piglet", "Snout"],
+    "sheep": ["Baa", "Wool", "Lamb", "Grass"],
+    "horse": ["Neigh", "Mane", "Foal", "Hay", "Gallop"],
+    "hen": ["Cluck", "Egg", "Chick", "Nest"],
+    "goat": ["Kid", "Horns", "Beard", "Bleat"],
+    "donkey": ["Ears", "Hee haw", "Carrot"],
+    "rabbit": ["Hop", "Ears", "Carrot", "Bunny"],
+
+    "duckling": ["Egg", "Fluffy", "Peep", "Tiny"],
+    "goose": ["Honk", "Gosling", "Feathers"],
+    "swan": ["Wings", "White", "Glide", "Cygnet"],
+    "heron": ["Tall", "Legs", "Wade", "Beak"],
+    "pelican": ["Pouch", "Fish", "Beak", "Post"],
+    "turtle": ["Shell", "Slow", "Head"],
+    "rubber_duck": ["Bath", "Squeak", "Bubbles", "Yellow"],
+
+    "elephant": ["Trunk", "Ears", "Tusk", "Big"],
+    "giraffe": ["Tall", "Neck", "Spots", "Leaves"],
+    "monkey": ["Banana", "Swing", "Tail", "Cheeky"],
+    "zebra": ["Stripes", "Black", "White", "Run"],
+    "tiger": ["Stripes", "Roar", "Claws", "Orange"],
+    "penguin": ["Ice", "Snow", "Waddle", "Flippers"],
+    "hippo": ["Mouth", "Yawn", "Teeth", "Big"],
+    "crocodile": ["Snap", "Teeth", "Scales", "River"],
+    "panda": ["Bamboo", "Black", "White", "Fluffy"],
+    "flamingo": ["Pink", "Legs", "One leg"],
+    "bear": ["Honey", "Growl", "Cub", "Paws"],
 
     "bridge": ["River", "Arch", "High", "Water"],
     "diesel": ["Horn", "Toot toot", "Rails"],

@@ -36,9 +36,9 @@ void main() {
   });
 
   test('own word first, then picture words in order, then section words', () {
-    final words = bank.wordsFor(ArtPage('assets/pages/animals/lion.svg'), random: math.Random(1));
+    final words = bank.wordsFor(ArtPage('assets/pages/zoo/lion.svg'), random: math.Random(1));
     expect(words.take(6), ['Lion', 'Mane', 'Roar', 'Paw', 'Tail', 'Cub']);
-    expect(words.skip(6).toSet(), bank.sections['animals']!.toSet());
+    expect(words.skip(6).toSet(), bank.sections['zoo']!.toSet());
   });
 
   test('repeats and untraceable words are dropped', () {

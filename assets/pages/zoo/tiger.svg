@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<rect x="-20" y="-20" width="1040" height="1040" fill="#fff"/>
+<g fill="#fff" stroke="#000" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+<path d="M202 110 L230 110" fill="none"/>
+<path d="M192.4 146 L216.6 160" fill="none"/>
+<path d="M166 172.4 L180 196.6" fill="none"/>
+<path d="M130 182 L130 210" fill="none"/>
+<path d="M94 172.4 L80 196.6" fill="none"/>
+<path d="M67.6 146 L43.4 160" fill="none"/>
+<path d="M58 110 L30 110" fill="none"/>
+<path d="M67.6 74 L43.4 60" fill="none"/>
+<path d="M94 47.6 L80 23.4" fill="none"/>
+<path d="M130 38 L130 10" fill="none"/>
+<path d="M166 47.6 L180 23.4" fill="none"/>
+<path d="M192.4 74 L216.6 60" fill="none"/>
+<circle cx="130" cy="110" r="50"/>
+<path d="M860 74 A30.7 30.7 0 0 1 913.7 84.5 A18.9 18.9 0 0 1 936 110 A18.9 18.9 0 0 1 913.7 135.5 A30.7 30.7 0 0 1 860 146 A30.7 30.7 0 0 1 806.3 135.5 A18.9 18.9 0 0 1 784 110 A18.9 18.9 0 0 1 806.3 84.5 A30.7 30.7 0 0 1 860 74 Z"/>
+<path d="M240 1040 C240 560 760 560 760 1040 Z"/>
+<ellipse cx="500" cy="900" rx="110" ry="120"/>
+<circle cx="310" cy="270" r="70"/>
+<circle cx="310" cy="270" r="36"/>
+<circle cx="690" cy="270" r="70"/>
+<circle cx="690" cy="270" r="36"/>
+<ellipse cx="500" cy="470" rx="270" ry="240"/>
+<path d="M500 238 L478 322 L522 322 Z"/>
+<path d="M420 252 L440 320 L460 246 Z"/>
+<path d="M580 252 L560 320 L540 246 Z"/>
+<path d="M236 430 L320 455 L238 480 Z"/>
+<path d="M242 520 L320 530 L256 556 Z"/>
+<path d="M764 430 L680 455 L762 480 Z"/>
+<path d="M758 520 L680 530 L744 556 Z"/>
+<ellipse cx="410" cy="440" rx="45" ry="38"/>
+<ellipse cx="590" cy="440" rx="45" ry="38"/>
+<circle cx="415" cy="445" r="22" fill="#000" stroke="none"/>
+<circle cx="585" cy="445" r="22" fill="#000" stroke="none"/>
+<path d="M500 537.9 A80 64 0 1 0 500 626.1 A80 64 0 1 0 500 537.9 Z"/>
+<path d="M500 537.9 L500 626.1" fill="none"/>
+<path d="M466 524 L534 524 L500 562 Z" fill="#000"/>
+<path d="M420 580 L300 560 M420 600 L300 615 M580 580 L700 560 M580 600 L700 615" fill="none"/>
+</g>
+</svg>

@@ -2,7 +2,7 @@
 
 A colouring and letter-tracing app for children aged 3-5. Built with Flutter for Android, and works entirely offline.
 
-- 37 pictures (animals, trains, machines and more), 14 colours and 12 patterned markers (night sky, rainbow, tiger and more).
+- 63 pictures in Farm, Zoo, Pond, Trains and Machines, 14 colours and 12 patterned markers (night sky, rainbow, tiger and more).
 - The picture's name sits underneath in dots. Trace a letter for a burst of stars; finish the word for a big hooray.
 - Colouring is saved automatically.
 

@@ -30,15 +30,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('words come from file names', () {
-    expect(ArtPage('assets/pages/animals/lion.svg').word, 'Lion');
-    expect(ArtPage('assets/pages/animals/lion.svg').section, 'animals');
+    expect(ArtPage('assets/pages/zoo/lion.svg').word, 'Lion');
+    expect(ArtPage('assets/pages/zoo/lion.svg').section, 'zoo');
     expect(ArtPage('assets/pages/house.svg').section, isNull);
     expect(ArtPage('assets/pages/ice_cream.png').word, 'Ice cream');
   });
 
   test('every shipped picture can be coloured and traced', () async {
     final pages = await loadCatalog();
-    expect(pages.length, greaterThanOrEqualTo(37));
+    expect(pages.length, greaterThanOrEqualTo(63));
     // Saved colouring is kept by name, so names must not clash.
     expect(pages.map((p) => p.id).toSet().length, pages.length);
     for (final page in pages) {

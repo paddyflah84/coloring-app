@@ -132,7 +132,7 @@ void main() {
   }
 
   ColouringPage lion() => ColouringPage(
-    page: ArtPage('assets/pages/animals/lion.svg'),
+    page: ArtPage('assets/pages/zoo/lion.svg'),
     settings: settings,
     store: PageStore(folder),
     cheer: cheer,
@@ -219,7 +219,7 @@ void main() {
     }
     expect(words.take(6), ['Lion', 'Mane', 'Roar', 'Paw', 'Tail', 'Cub']);
     expect(words.toSet().length, words.length);
-    expect(words, containsAll(['Eyes', 'Nose', 'Mouth', 'Happy', 'Friend']));
+    expect(words, containsAll(['Zoo', 'Keeper', 'Wild', 'Friend', 'Big']));
     expect(find.bySemanticsLabel('Word ${words.length} of ${words.length}'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Trace again'));
     await tester.pump(const Duration(milliseconds: 600));
@@ -353,17 +353,30 @@ void main() {
   testWidgets('sections show only their own pictures', (tester) async {
     await start(tester, () => GalleryPage(
       settings: settings, store: PageStore(folder), cheer: cheer));
-    await tester.tap(find.bySemanticsLabel('Trains pictures'));
-    await settle(tester, rounds: 4);
+    // The ribbon is wider than a phone, so later tabs are scrolled to.
+    Future<void> openTab(String name) async {
+      final tab = find.bySemanticsLabel('$name pictures');
+      await tester.ensureVisible(tab);
+      await tester.pump();
+      await tester.tap(tab);
+      await settle(tester, rounds: 4);
+    }
+
+    await openTab('Trains');
     expect(find.bySemanticsLabel('Bridge'), findsOneWidget);
     expect(find.bySemanticsLabel('Boat'), findsNothing);
     await snap(tester, 'trains');
-    await tester.tap(find.bySemanticsLabel('Animals pictures'));
-    await settle(tester, rounds: 4);
+    await openTab('Zoo');
     expect(find.bySemanticsLabel('Lion'), findsOneWidget);
     expect(find.bySemanticsLabel('Bridge'), findsNothing);
-    await tester.tap(find.bySemanticsLabel('All pictures'));
-    await settle(tester, rounds: 4);
+    await openTab('Farm');
+    expect(find.bySemanticsLabel('Cow'), findsOneWidget);
+    expect(find.bySemanticsLabel('Lion'), findsNothing);
+    await snap(tester, 'farm');
+    await openTab('Pond');
+    expect(find.bySemanticsLabel('Duck'), findsOneWidget);
+    expect(find.bySemanticsLabel('Cow'), findsNothing);
+    await openTab('All');
     expect(find.bySemanticsLabel('Ambulance'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

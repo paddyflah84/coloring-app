@@ -22,7 +22,9 @@ class _Section {
 
 const _sections = [
   _Section(null, 'All', null, Color(0xFFFFD166)),
-  _Section('animals', 'Animals', 'lion', Color(0xFFFFB4A2)),
+  _Section('farm', 'Farm', 'cow', Color(0xFFFFD6A5)),
+  _Section('zoo', 'Zoo', 'lion', Color(0xFFFFB4A2)),
+  _Section('pond', 'Pond', 'duck', Color(0xFF9EE6E0)),
   _Section('trains', 'Trains', 'train', Color(0xFFA0C4FF)),
   _Section('machines', 'Machines', 'digger', Color(0xFFB9E4A6)),
 ];
@@ -115,12 +117,24 @@ class _GalleryPageState extends State<GalleryPage> {
                 ],
               ),
             ),
+            // A ribbon that scrolls sideways. On a phone the last tab peeks
+            // in at the edge, which shows there are more.
             SizedBox(
               height: 108,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Row(children: [for (final s in _sections) Expanded(child: _tab(s))]),
-              ),
+              child: LayoutBuilder(builder: (context, box) {
+                const gutter = 10.0;
+                final fitAll = (box.maxWidth - 2 * gutter) / _sections.length;
+                final width = fitAll >= 96 ? fitAll : 92.0;
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: gutter),
+                  child: Row(
+                    children: [
+                      for (final s in _sections) SizedBox(width: width, child: _tab(s)),
+                    ],
+                  ),
+                );
+              }),
             ),
             Expanded(
               child: GridView.builder(

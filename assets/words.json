@@ -41,7 +41,7 @@
     "hippo": ["Mouth", "Yawn", "Teeth", "Big"],
     "crocodile": ["Snap", "Teeth", "Scales", "River"],
     "panda": ["Bamboo", "Black", "White", "Fluffy"],
-    "flamingo": ["Pink", "Legs", "One leg"],
+    "parrot": ["Feathers", "Beak", "Wings", "Talk"],
     "bear": ["Honey", "Growl", "Cub", "Paws"],
 
     "bridge": ["River", "Arch", "High", "Water"],

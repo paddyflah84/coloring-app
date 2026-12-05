@@ -69,3 +69,13 @@ export const sleepyMoon = (x, y, r) => c(x, y, r) +
   line(`M${n1(x - r * 0.55)} ${n1(y - r * 0.1)} Q${n1(x - r * 0.35)} ${n1(y + r * 0.08)} ${n1(x - r * 0.15)} ${n1(y - r * 0.1)} ` +
     `M${n1(x + r * 0.15)} ${n1(y - r * 0.1)} Q${n1(x + r * 0.35)} ${n1(y + r * 0.08)} ${n1(x + r * 0.55)} ${n1(y - r * 0.1)} ` +
     `M${n1(x - r * 0.3)} ${n1(y + r * 0.35)} Q${x} ${n1(y + r * 0.6)} ${n1(x + r * 0.3)} ${n1(y + r * 0.35)}`);
+/** A smooth band along a path, w wide, outlined like every other shape. */
+export const tube = (d, w) =>
+  `<path d="${d}" fill="none" stroke-width="${w + 14}"/><path d="${d}" fill="none" stroke="#fff" stroke-width="${w - 14}"/>`;
+let clips = 0;
+/** Parts trimmed to the shape d (stripes, spots), then d's outline again on top. */
+export const clipTo = (d, ...parts) => {
+  const id = `clip${++clips}`;
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${parts.join('')}</g>` +
+    `<path d="${d}" fill="none"/>`;
+};

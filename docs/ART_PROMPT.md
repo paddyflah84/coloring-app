@@ -24,6 +24,8 @@ After a picture's own word, children trace related words, listed in `assets/word
 - `pictures`: words for one picture, by file name (`"lion": ["Mane", "Roar"]`). These come first, in order.
 - `sections`: words shared by every picture in a folder. These follow, shuffled.
 
+Each picture has five words at most, its own name included, so a picture with four words of its own never reaches its section's words.
+
 Use letters and spaces only. Long words and two-word phrases go on two lines. A new picture with no entry just has its own word, but `flutter test` reminds you to add some.
 
 ## Prompt for an AI image generator

@@ -48,6 +48,10 @@ class _ColouringPageState extends State<ColouringPage> with WidgetsBindingObserv
 
   /// Pause after the hooray before the next word arrives.
   static const Duration kNextWordDelay = Duration(milliseconds: 3400);
+
+  /// Below this height a picture beside the word would be smaller than one
+  /// above it, and the tool column would not fit.
+  static const double kMinSideBySideHeight = 560;
   LineArt? _art;
   CanvasController? _canvas;
   Object? _error;
@@ -153,34 +157,87 @@ class _ColouringPageState extends State<ColouringPage> with WidgetsBindingObserv
           key: _party,
           child: SafeArea(
             child: LayoutBuilder(builder: (context, box) {
-              // Words on two lines need more room, so the picture gives some
-              // up. Decided for the whole list, so it does not jump between words.
-              final twoLines = _words.any((w) => splitWord(w).length > 1);
-              final share = twoLines ? 0.39 : 0.46;
-              final side = math.min(box.maxWidth - 16, box.maxHeight * share);
-              return Column(
-                children: [
-                  _topBar(),
-                  SizedBox.square(dimension: side, child: _picture()),
-                  Expanded(child: _wordRow()),
-                  _toolRow(),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: Palette(
-                      selected: _brush,
-                      onSelect: (b) => setState(() {
-                        _brush = b;
-                        // Choosing a colour means wanting to use it.
-                        if (_tool == Tool.eraser) _tool = Tool.marker;
-                      }),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                ],
-              );
+              final wide = box.maxWidth >= box.maxHeight * 1.3 &&
+                  box.maxHeight >= kMinSideBySideHeight;
+              return wide ? _sideBySide(box) : _stacked(box);
             }),
           ),
         ),
+      ),
+    );
+  }
+
+  /// Phones, and tablets held upright: everything in one column.
+  Widget _stacked(BoxConstraints box) {
+    // Words on two lines need more room, so the picture gives some
+    // up. Decided for the whole list, so it does not jump between words.
+    final twoLines = _words.any((w) => splitWord(w).length > 1);
+    final share = twoLines ? 0.39 : 0.46;
+    final side = math.min(box.maxWidth - 16, box.maxHeight * share);
+    return Column(
+      children: [
+        _topBar(),
+        SizedBox.square(dimension: side, child: _picture()),
+        Expanded(child: _wordRow()),
+        _tools(Axis.horizontal),
+        _palette(),
+        const SizedBox(height: 4),
+      ],
+    );
+  }
+
+  /// Tablets on their side: the picture with its paints on the left, the
+  /// word on the right. A square picture in one column would be tiny there.
+  Widget _sideBySide(BoxConstraints box) {
+    const toolColumn = 72.0;
+    final side = math.min(
+      box.maxHeight - Palette.height - 20,
+      box.maxWidth * 0.6 - toolColumn,
+    );
+    return Row(
+      children: [
+        SizedBox(
+          width: toolColumn + side,
+          child: Column(
+            children: [
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  SizedBox(width: toolColumn, height: side, child: _tools(Axis.vertical)),
+                  SizedBox.square(dimension: side, child: _picture()),
+                ],
+              ),
+              const Spacer(),
+              _palette(),
+              const SizedBox(height: 4),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: Column(
+              children: [
+                _topBar(),
+                Expanded(child: _wordRow()),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _palette() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Palette(
+        selected: _brush,
+        onSelect: (b) => setState(() {
+          _brush = b;
+          // Choosing a colour means wanting to use it.
+          if (_tool == Tool.eraser) _tool = Tool.marker;
+        }),
       ),
     );
   }
@@ -310,7 +367,9 @@ class _ColouringPageState extends State<ColouringPage> with WidgetsBindingObserv
     );
   }
 
-  Widget _toolRow() {
+  /// Marker, bucket, rubber and brush sizes: a row under the picture, or a
+  /// column beside it.
+  Widget _tools(Axis direction) {
     Widget tool(Tool t, IconData icon, String label) => BigButton(
       icon: icon,
       label: label,
@@ -318,8 +377,9 @@ class _ColouringPageState extends State<ColouringPage> with WidgetsBindingObserv
       onTap: () => setState(() => _tool = t),
     );
     return SizedBox(
-      height: 64,
-      child: Row(
+      height: direction == Axis.horizontal ? 64 : null,
+      child: Flex(
+        direction: direction,
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           tool(Tool.marker, Icons.brush_rounded, 'Marker'),

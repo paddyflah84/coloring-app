@@ -35,10 +35,18 @@ void main() {
         reason: 'words for a picture that does not exist: ${bank.pictures.keys.toSet().difference(ids)}');
   });
 
-  test('own word first, then picture words in order, then section words', () {
-    final words = bank.wordsFor(ArtPage('assets/pages/zoo/lion.svg'), random: math.Random(1));
-    expect(words.take(6), ['Lion', 'Mane', 'Roar', 'Paw', 'Tail', 'Cub']);
-    expect(words.skip(6).toSet(), bank.sections['zoo']!.toSet());
+  test('own word first, then picture words in order, then section words, five at most', () {
+    final lion = bank.wordsFor(ArtPage('assets/pages/zoo/lion.svg'), random: math.Random(1));
+    expect(lion, ['Lion', 'Mane', 'Roar', 'Paw', 'Tail']);
+
+    final b = WordBank(
+      sections: {'zoo': ['Zoo', 'Keeper', 'Wild', 'Friend', 'Big']},
+      pictures: {'yak': ['Horns']},
+    );
+    final yak = b.wordsFor(ArtPage('assets/pages/zoo/yak.svg'), random: math.Random(1));
+    expect(yak.length, WordBank.kMaxWords);
+    expect(yak.take(2), ['Yak', 'Horns']);
+    expect(b.sections['zoo'], containsAll(yak.skip(2)));
   });
 
   test('repeats and untraceable words are dropped', () {

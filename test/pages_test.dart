@@ -38,7 +38,7 @@ void main() {
 
   test('every shipped picture can be coloured and traced', () async {
     final pages = await loadCatalog();
-    expect(pages.length, greaterThanOrEqualTo(63));
+    expect(pages.length, greaterThanOrEqualTo(73));
     // Saved colouring is kept by name, so names must not clash.
     expect(pages.map((p) => p.id).toSet().length, pages.length);
     for (final page in pages) {

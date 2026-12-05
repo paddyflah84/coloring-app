@@ -86,11 +86,17 @@ void main() {
   late AppSettings settings;
   late SilentCheer cheer;
 
-  Future<void> start(WidgetTester tester, Widget Function() home) async {
-    // Pixel 6a: 1080 x 2400 at 2.625, with its camera cut-out.
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 2.625;
-    tester.view.padding = const FakeViewPadding(top: 128);
+  Future<void> start(WidgetTester tester, Widget Function() home, {bool tablet = false}) async {
+    if (tablet) {
+      // Pixel Tablet on its side: 2560 x 1600 at 2.
+      tester.view.physicalSize = const Size(2560, 1600);
+      tester.view.devicePixelRatio = 2;
+    } else {
+      // Pixel 6a: 1080 x 2400 at 2.625, with its camera cut-out.
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.625;
+      tester.view.padding = const FakeViewPadding(top: 128);
+    }
     addTearDown(tester.view.reset);
     // Cached loads belong to the previous test's clock and would never finish.
     rootBundle.clear();
@@ -217,10 +223,14 @@ void main() {
         words.add(currentTrace(tester).word);
       }
     }
-    expect(words.take(6), ['Lion', 'Mane', 'Roar', 'Paw', 'Tail', 'Cub']);
-    expect(words.toSet().length, words.length);
-    expect(words, containsAll(['Zoo', 'Keeper', 'Wild', 'Friend', 'Big']));
-    expect(find.bySemanticsLabel('Word ${words.length} of ${words.length}'), findsOneWidget);
+    // Five words, then it is finished: the last one stays traced.
+    expect(words, ['Lion', 'Mane', 'Roar', 'Paw', 'Tail']);
+    expect(find.bySemanticsLabel('Word 5 of 5'), findsOneWidget);
+    for (var i = 0; i < 200; i++) {
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    expect(currentTrace(tester).word, 'Tail');
+    expect(currentTrace(tester).isDone, isTrue);
     await tester.tap(find.bySemanticsLabel('Trace again'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(currentTrace(tester).word, 'Lion');
@@ -240,6 +250,30 @@ void main() {
     await first.up();
     await settle(tester, rounds: 4);
     expect(canvasOf(tester).base, isNotNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a tablet on its side puts the word beside a big picture', (tester) async {
+    await start(tester, lion, tablet: true);
+    final picture = tester.getRect(find.byType(CanvasView));
+    final word = tester.getRect(find.byType(WordStrip));
+    final marker = tester.getRect(find.bySemanticsLabel('Marker'));
+    final red = tester.getRect(find.bySemanticsLabel('Red'));
+    // Most of the screen's height, not the 0.46 an upright layout gives.
+    expect(picture.height, greaterThan(800 * 0.7));
+    expect(word.left, greaterThanOrEqualTo(picture.right));
+    expect(marker.right, lessThanOrEqualTo(picture.left));
+    expect(red.top, greaterThanOrEqualTo(picture.bottom));
+    expect(red.right, lessThanOrEqualTo(word.left));
+    await snap(tester, 'tablet');
+
+    // Tracing still works where the word now sits.
+    await traceCurrentWord(tester);
+    for (var i = 0; i < 45; i++) {
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    expect(cheer.heard.last, 'Hooray! Lion!');
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
 

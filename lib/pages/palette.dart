@@ -11,6 +11,9 @@ class Palette extends StatelessWidget {
 
   static const double _swatch = 56;
 
+  /// The palette's full height.
+  static const double height = _swatch * 3 + 8;
+
   @override
   Widget build(BuildContext context) {
     final half = (kColourBrushes.length / 2).ceil();

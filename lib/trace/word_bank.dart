@@ -38,14 +38,20 @@ class WordBank {
     return WordBank(sections: lists(json['sections']), pictures: lists(json['pictures']));
   }
 
+  /// Words per picture, its own included. More felt like it never ended.
+  static const int kMaxWords = 5;
+
   /// The picture's own word first, then its own extra words in order, then
-  /// its section's words shuffled. Repeats and untraceable words are dropped.
+  /// its section's words shuffled, up to [kMaxWords]. Repeats and
+  /// untraceable words are dropped.
   List<String> wordsFor(ArtPage page, {math.Random? random}) {
     final words = [page.word];
     final seen = {page.word.toLowerCase()};
     void add(String w) {
       final word = w.trim();
-      if (isTraceable(word) && seen.add(word.toLowerCase())) words.add(word);
+      if (words.length < kMaxWords && isTraceable(word) && seen.add(word.toLowerCase())) {
+        words.add(word);
+      }
     }
 
     pictures[page.id]?.forEach(add);

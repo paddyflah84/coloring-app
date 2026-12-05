@@ -61,3 +61,11 @@ export const flower = (x, y, s = 1) =>
   line(`M${x} ${y} L${x} ${y + 115 * s}`) + scallop(x, y, 52 * s, 52 * s, 6) + c(x, y, 22 * s);
 export const ground = (y) => p(`M-40 ${y} Q500 ${y - 60} 1040 ${y} L1040 1040 L-40 1040 Z`);
 export const wheel = (x, y, r) => c(x, y, r) + c(x, y, r * 0.55);
+/** Crescent moon, opening to the right. */
+export const moon = (x, y, r) =>
+  p(`M${x} ${y - r} A${r} ${r} 0 1 0 ${x} ${y + r} A${n1(r * 0.42)} ${r} 0 1 1 ${x} ${y - r} Z`);
+/** Full moon with a sleepy smile. */
+export const sleepyMoon = (x, y, r) => c(x, y, r) +
+  line(`M${n1(x - r * 0.55)} ${n1(y - r * 0.1)} Q${n1(x - r * 0.35)} ${n1(y + r * 0.08)} ${n1(x - r * 0.15)} ${n1(y - r * 0.1)} ` +
+    `M${n1(x + r * 0.15)} ${n1(y - r * 0.1)} Q${n1(x + r * 0.35)} ${n1(y + r * 0.08)} ${n1(x + r * 0.55)} ${n1(y - r * 0.1)} ` +
+    `M${n1(x - r * 0.3)} ${n1(y + r * 0.35)} Q${x} ${n1(y + r * 0.6)} ${n1(x + r * 0.3)} ${n1(y + r * 0.35)}`);

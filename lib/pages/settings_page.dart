@@ -27,12 +27,21 @@ class SettingsPage extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               settings.mode == AgeMode.little
-                  ? 'The marker stays inside the part of the picture where it '
-                        'starts, and tracing is very forgiving.'
-                  : 'The marker draws anywhere, mistakes and all, and tracing '
-                        'needs more care.',
+                  ? 'Starts with the brush staying inside the lines and very '
+                        'forgiving tracing.'
+                  : 'Starts with the brush drawing anywhere, mistakes and all, '
+                        'and tracing that needs more care.',
             ),
             const Divider(height: 32),
+            SwitchListTile(
+              title: const Text('Stay inside the lines'),
+              subtitle: const Text(
+                'Turn off for very young children, so the brush paints over '
+                'everything',
+              ),
+              value: settings.stayInside,
+              onChanged: (v) => settings.stayInside = v,
+            ),
             SwitchListTile(
               title: const Text('Fill bucket'),
               subtitle: const Text('Colour a whole area with one tap'),

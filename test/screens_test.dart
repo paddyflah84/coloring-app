@@ -292,6 +292,38 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('little ones can paint over the lines and keep their helpers', (tester) async {
+    await start(tester, () {
+      settings.stayInside = false;
+      return lion();
+    });
+    expect(settings.mode, AgeMode.little);
+    expect(tester.widget<CanvasView>(find.byType(CanvasView)).stayInside, isFalse);
+    expect(find.bySemanticsLabel('Fill'), findsOneWidget);
+    expect(settings.traceTolerance, 26);
+
+    // A brush stroke from the face runs straight across the outlines.
+    final canvas = canvasOf(tester);
+    final rect = tester.getRect(find.byType(CanvasView));
+    Offset on(double x, double y) => rect.topLeft + Offset(x, y) * (rect.width / 1000);
+    await tester.tap(find.bySemanticsLabel('Marker'));
+    await tester.pump();
+    final pen = await tester.startGesture(on(500, 420));
+    for (var x = 520.0; x <= 950; x += 20) {
+      await pen.moveTo(on(x, 420));
+    }
+    await pen.up();
+    await settle(tester, rounds: 4);
+    final pixels = await tester.runAsync(() => canvas.base!.toByteData());
+    int alphaAt(double x, double y) {
+      final s = canvas.size / 1000;
+      return pixels!.getUint8((((y * s).round() * canvas.size) + (x * s).round()) * 4 + 3);
+    }
+    expect(alphaAt(560, 420), 255, reason: 'face');
+    expect(alphaAt(900, 420), 255, reason: 'sky, past the mane and outline');
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('gallery opens a picture, keeps the colouring, comes home', (tester) async {
     await start(tester, () => GalleryPage(
       settings: settings, store: PageStore(folder), cheer: cheer));
@@ -386,9 +418,20 @@ void main() {
     await settle(tester, rounds: 8);
     expect(find.byType(SettingsPage), findsOneWidget);
     await snap(tester, 'settings');
+    expect(settings.stayInside, isTrue);
+    await tester.tap(find.text('Stay inside the lines'));
+    await tester.pump();
+    expect(settings.stayInside, isFalse);
+    expect(settings.mode, AgeMode.little);
     await tester.tap(find.text('Big kids'));
     await tester.pump();
     expect(settings.fillBucket, isFalse);
+    expect(settings.stayInside, isFalse);
+    await tester.tap(find.text('Little ones'));
+    await tester.pump();
+    // Switching mode puts the switches back to that mode's defaults.
+    expect(settings.stayInside, isTrue);
+    expect(settings.fillBucket, isTrue);
     await tester.pumpWidget(const SizedBox());
   });
 

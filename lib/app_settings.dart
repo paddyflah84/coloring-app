@@ -12,14 +12,19 @@ class AppSettings extends ChangeNotifier {
   AgeMode get mode =>
       _prefs.getString('mode') == 'big' ? AgeMode.big : AgeMode.little;
 
-  /// Switching mode also puts the fill bucket back to that mode's default.
+  /// Switching mode also puts the switches below back to that mode's
+  /// defaults.
   set mode(AgeMode value) {
     _prefs.setString('mode', value.name);
     _prefs.remove('fill');
+    _prefs.remove('inside');
     notifyListeners();
   }
 
-  bool get stayInside => mode == AgeMode.little;
+  /// The brush stays inside the part of the picture where it starts. Very
+  /// young children may prefer to paint over everything.
+  bool get stayInside => _prefs.getBool('inside') ?? (mode == AgeMode.little);
+  set stayInside(bool value) => _set('inside', value);
 
   bool get fillBucket => _prefs.getBool('fill') ?? (mode == AgeMode.little);
   set fillBucket(bool value) => _set('fill', value);

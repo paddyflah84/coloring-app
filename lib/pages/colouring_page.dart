@@ -59,6 +59,7 @@ class _ColouringPageState extends State<ColouringPage> with WidgetsBindingObserv
   Brush _brush = kColourBrushes.first;
   double _width = 64;
   bool _leaving = false;
+  bool _keeping = false;
 
   @override
   void initState() {
@@ -129,6 +130,27 @@ class _ColouringPageState extends State<ColouringPage> with WidgetsBindingObserv
     _canvas?.end();
     await _canvas?.save();
     if (mounted) Navigator.of(context).pop();
+  }
+
+  /// Keeps a finished copy in My pictures, then gives a fresh page. Undo can
+  /// still bring the colouring back.
+  Future<void> _keep() async {
+    final canvas = _canvas;
+    if (canvas == null || _keeping) return;
+    setState(() => _keeping = true);
+    try {
+      final pngs = await canvas.finished();
+      if (pngs == null || !mounted) return;
+      await widget.store.keep(widget.page.id, pngs.$1, pngs.$2);
+      if (!mounted) return;
+      _party.currentState?.word('Saved!');
+      widget.cheer.saved();
+      canvas.clear();
+    } catch (e) {
+      debugPrint('Could not keep ${widget.page.id}: $e');
+    } finally {
+      if (mounted) setState(() => _keeping = false);
+    }
   }
 
   void _letterDone(String character, Offset at) {
@@ -284,6 +306,16 @@ class _ColouringPageState extends State<ColouringPage> with WidgetsBindingObserv
                   icon: Icons.undo_rounded,
                   label: 'Undo',
                   onTap: canvas.canUndo ? canvas.undo : null,
+                ),
+              ),
+            const SizedBox(width: 8),
+            if (canvas != null)
+              ListenableBuilder(
+                listenable: canvas,
+                builder: (context, _) => BigButton(
+                  icon: Icons.star_rounded,
+                  label: 'Done',
+                  onTap: canvas.base != null && !_keeping ? _keep : null,
                 ),
               ),
             const SizedBox(width: 8),

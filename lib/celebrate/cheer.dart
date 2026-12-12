@@ -25,6 +25,13 @@ class Cheer {
     await _say('Hooray! $word!');
   }
 
+  /// A finished picture was kept.
+  Future<void> saved() async {
+    _play('word.wav');
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    await _say('Saved! Well done!');
+  }
+
   /// Reads a new word out, so children who cannot read yet know what it is.
   Future<void> say(String word) => _say(word);
 

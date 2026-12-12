@@ -7,6 +7,7 @@ import 'package:colouring_app/celebrate/celebration.dart';
 import 'package:colouring_app/celebrate/cheer.dart';
 import 'package:colouring_app/pages/colouring_page.dart';
 import 'package:colouring_app/pages/gallery_page.dart';
+import 'package:colouring_app/pages/kept_page.dart';
 import 'package:colouring_app/pages/settings_page.dart';
 import 'package:colouring_app/paint/canvas_controller.dart';
 import 'package:colouring_app/paint/canvas_view.dart';
@@ -34,6 +35,8 @@ class SilentCheer extends Cheer {
   Future<void> word(String word) async => heard.add('Hooray! $word!');
   @override
   Future<void> say(String word) async => heard.add('Say $word');
+  @override
+  Future<void> saved() async => heard.add('Saved');
 }
 
 TraceController currentTrace(WidgetTester tester) =>
@@ -313,6 +316,94 @@ void main() {
 
     await open();
     expect(canvasOf(tester).base, isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Done keeps a copy in My pictures, and only a long hold deletes it', (tester) async {
+    await start(tester, () => GalleryPage(
+      settings: settings, store: PageStore(folder), cheer: cheer));
+    final done = find.byWidgetPredicate((w) => w is BigButton && w.label == 'Done');
+    Future<List<KeptPicture>> kept() async =>
+        (await tester.runAsync(() => PageStore(folder).listKept()))!;
+
+    await tester.tap(find.bySemanticsLabel('Boat'));
+    await settle(tester);
+    expect(tester.widget<BigButton>(done).onTap, isNull, reason: 'nothing painted yet');
+    await tester.tapAt(tester.getCenter(find.byType(CanvasView)));
+    await settle(tester, rounds: 4);
+    await tester.tap(done);
+    await settle(tester, rounds: 25);
+    expect(cheer.heard, contains('Saved'));
+    expect(canvasOf(tester).base, isNull, reason: 'a fresh page');
+    expect((await kept()).map((k) => k.pageId), ['boat']);
+    await snap(tester, 'kept');
+
+    await tester.tap(find.bySemanticsLabel('Home'));
+    await settle(tester, rounds: 25);
+    final tab = find.bySemanticsLabel('My pictures');
+    await tester.ensureVisible(tab);
+    await tester.tap(tab);
+    await settle(tester, rounds: 4);
+    await snap(tester, 'my_pictures');
+    await tester.tap(find.bySemanticsLabel('My Boat'));
+    await settle(tester, rounds: 6);
+    expect(find.byType(KeptPage), findsOneWidget);
+    await snap(tester, 'kept_page');
+
+    // A quick tap does nothing; three seconds' hold deletes.
+    final bin = find.bySemanticsLabel('Grown-ups: hold to delete');
+    await tester.tap(bin);
+    await settle(tester, rounds: 3);
+    expect(find.byType(KeptPage), findsOneWidget);
+    final finger = await tester.startGesture(tester.getCenter(bin));
+    for (var i = 0; i < 32; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await finger.up();
+    await settle(tester, rounds: 8);
+    expect(await kept(), isEmpty, reason: 'file deleted');
+    await settle(tester, rounds: 6);
+    expect(find.byType(KeptPage), findsNothing);
+    expect(find.text('Colour a picture, then tap the star to keep it here.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a kept picture saves to the phone once', (tester) async {
+    await start(tester, () => const SizedBox());
+    final store = PageStore(folder);
+    final keptPicture = (await tester.runAsync(() async {
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder).drawColor(const Color(0xFFFF8800), BlendMode.src);
+      final image = await recorder.endRecording().toImage(8, 8);
+      final png = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+      return store.keep('lion', png, png);
+    }))!;
+    final saves = <String>[];
+    var fail = true;
+    await tester.pumpWidget(MaterialApp(
+      home: KeptPage(
+        kept: keptPicture,
+        store: store,
+        saveToPhone: (png, name) async {
+          if (fail) throw StateError('no room');
+          saves.add(name);
+        },
+      ),
+    ));
+    await settle(tester, rounds: 4);
+
+    // A failure says so, and the button can be tried again.
+    await tester.tap(find.bySemanticsLabel('Save to phone'));
+    await settle(tester, rounds: 3);
+    expect(find.text("Couldn't save to the phone"), findsOneWidget);
+    fail = false;
+    await tester.tap(find.bySemanticsLabel('Save to phone'));
+    await settle(tester, rounds: 3);
+    expect(saves, [keptPicture.id]);
+    await tester.tap(find.bySemanticsLabel('Saved to phone'));
+    await settle(tester, rounds: 3);
+    expect(saves, hasLength(1));
     await tester.pumpWidget(const SizedBox());
   });
 

@@ -290,6 +290,22 @@ class CanvasController extends ChangeNotifier {
     }
   }
 
+  /// The finished picture, outlines and all, as PNGs: full size and a
+  /// thumbnail. Null when nothing has been painted.
+  Future<(Uint8List, Uint8List)?> finished() async {
+    end();
+    await _queue;
+    if (base == null || _disposed) return null;
+    final full = await _flatten(drawAll);
+    final thumb = await _flatten(drawAll, side: 400);
+    try {
+      return (await _png(full), await _png(thumb));
+    } finally {
+      full.dispose();
+      thumb.dispose();
+    }
+  }
+
   static Future<Uint8List> _png(ui.Image image) async {
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     return data!.buffer.asUint8List();
